@@ -35,4 +35,4 @@ h2. Clean up
 
 ruby scripts/parametrized_testing/parametrized_testing_environment_setup.rb --remove
 
-h2. Continue in https://dev.osll.ru/projects/mdbci/wiki/General
+h2. Continue in https://github.com/OSLL/mdbci/wiki/Parametrized-tests-workflow
