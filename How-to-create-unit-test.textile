@@ -1,39 +1,70 @@
-h1. Database related tests
+h1. How to create unit test
 
 h2. Introduction
-This article describes what databases can be used in development.
 
-h2. In general
+Here you find information how to create unit test, where to store unit test
 
-On maxscale-jenkins.mariadb.com exists user mdbci_dev which has access to databases with prefix *mdbci_dev_db*.
+h2. Where
 
-To run test locally you need to create user.
-<pre><code class="sql">
-CREATE USER 'mdbci_dev';
-GRANT ALL PRIVILEGES ON `mdbci_dev_db%`.* TO 'mdbci_dev'@'%' IDENTIFIED BY 'mdbci_dev';
-GRANT ALL PRIVILEGES ON `mdbci_dev_db%`.* TO 'mdbci_dev'@'localhost' IDENTIFIED BY 'mdbci_dev';
-USE mysql;
-SET PASSWORD FOR 'mdbci_dev'@'%' = PASSWORD('mdbci_dev');
-SET PASSWORD FOR 'mdbci_dev'@'localhost' = PASSWORD('mdbci_dev');
+Unit tests are kept in MDBCI_DIRECTORY/spec/unit folder. 
+
+h2. How to name tests
+
+Create ruby file like this: CUSTOM_TEST_NAME_spec.rb in unit tests folder
+
+h2. Example of test
+
+Unit test example: https://github.com/OSLL/mdbci/blob/integration/spec/unit/6640_sudo_exit_code_spec.rb
+In that test we used some preparation:
+<pre><code class="ruby">
+before :all do
+  $out = Out.new
+  $session = Session.new
+  $session.mdbciDir = Dir.pwd
+  $exception_handler = ExceptionHandler.new
+  boxesPath = './BOXES'
+  $session.boxes = BoxesManager.new boxesPath
+  reposPath = './repo.d'
+  $session.repos = RepoManager.new reposPath
+end
+</code></pre>
+This, often, is enough to call some function of Session class.
+
+h2. Add tests to test set
+
+If test non parametrized add next line to file MDBCI_DIRECTORY/spec/unit_tasks.rb like:
+<pre><code class="ruby">
+namespace :run_unit do
+  ...
+  task :task_CUSTOM_TEST_NAME do |t| RakeTaskManager.new(t).run_unit(PROVIDER_ARGUMENT) end
+  ...
+end
 </code></pre>
 
-And you need to created database *mdbci_dev_db*. Next sql command require you to use mysql as root (or user with rights to create databases)
-<pre><code class="sql">
-CREATE DATABASE mdbci_dev_db
+If test parametrized add next line to file MDBCI_DIRECTORY/spec/unit_parametrized_tasks.rb:
+<pre><code class="ruby">
+namespace :run_unit_parametrized do
+  ...
+  task :task_CUSTOM_TEST_NAME do |t| RakeTaskManager.new(t).run_unit_parametrized(PROVIDER_ARGUMENT) end
+  ...
+end
 </code></pre>
 
-To access this databases there is a mysql defaults file in
+CUSTOM_TEST_NAME is a name of file with test from unit tests directory but without postfix '_spec.rb'
+Example of CUSTOM_TEST_NAME:
 <pre><code class="text">
-${MDBCI_DIRECTORY}/scripts/db/defaults_file_dev
-</code></pre>
-Use it like(equality sign is required)
-<pre><code class="text">
-mysql --defaults-file=${MDBCI_DIRECTORY}/scripts/db/defaults_file_dev ...
+test file: UNIT_TESTS_DIRECTORY/test1_spec.rb
+CUSTOM_TEST_NAME: test1
 </code></pre>
 
-h2. Benchmark parser
+PROVIDER_ARGUMENT is a ruby array filled with no more that 3 different provider names:
+* DOCKER
+* LIBVIRT
+* PPC
 
-Benchmark parser has scripts for recreating and for dropping database named *mdbci_dev_db_benchmark_parser_testing* in
-<pre><code class="text">
-${MDBCI_DIRECTORY}/scripts/db/benchmark_parser
+Example of PROVIDER_ARGUMENT:
+<pre><code class="ruby">
+[DOCKER, LIBVIRT]
 </code></pre>
+
+Depending on PROVIDER_ARGUMENT, for each provider would be created clone
