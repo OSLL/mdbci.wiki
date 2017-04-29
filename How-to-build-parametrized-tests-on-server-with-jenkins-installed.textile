@@ -22,4 +22,4 @@ h2. Details
 Before tests, job will check if original machines exists or state and create or starts them if it need to.
 After tests all machines will be paused, to be restarted later in other job run.
 
-h2. Continue in https://dev.osll.ru/projects/mdbci/wiki/General
+h2. Continue in https://github.com/OSLL/mdbci/wiki/Parametrized-tests-workflow
